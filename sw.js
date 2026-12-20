@@ -1,4 +1,4 @@
-const SHELL='tsvocab-shell-v1';
+const SHELL='tsvocab-shell-v2';
 const AUDIO='tsvocab-audio-v1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png'];
 

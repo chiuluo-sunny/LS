@@ -91,7 +91,11 @@ h3{font-size:17px;margin:0 0 8px;color:var(--teal-d)}
 .stage{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
 .stage .counter{position:absolute;top:14px;left:18px;font-size:14px;color:var(--muted)}
 .stage .num{position:absolute;top:14px;right:18px}
-.bigword{font-size:54px;font-weight:800;color:var(--teal-d);letter-spacing:.01em;line-height:1.15;word-break:break-word}
+.bigword{font-size:54px;font-weight:800;color:var(--teal-d);letter-spacing:.01em;line-height:1.15;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+@media(max-width:560px){main{padding:16px 12px 80px}.card{padding:16px 14px}}
+.trainer>*,.stage,.stage>*{min-width:0}
+@media(max-width:560px){.bigword{margin-top:26px}}
+.bigword{max-width:100%;overflow:hidden}
 .ipa{font-size:19px;color:var(--muted);margin-top:4px}
 .def{font-size:24px;font-weight:700;margin-top:12px}
 .def .pos{display:inline-block;border:1.5px solid var(--ink);border-radius:4px;font-size:14px;padding:0 4px;margin:0 4px;vertical-align:3px;font-weight:700}
@@ -768,6 +772,35 @@ checkCD().then(ok=>{updateSrcLabel();if(!ok&&view!=='home')render();
     refresh();
   };
   refresh();
+})();
+
+// ---------- 大單字自動縮放（手機不換行） ----------
+(function(){
+  let t=null,running=false;
+  function avail(el){
+    const host=el.closest('.stage')||el.parentElement;
+    const hs=getComputedStyle(host);
+    const pad=['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+(parseFloat(hs[k])||0),0);
+    const box=el.closest('.trainer')||el.closest('.card')||document.getElementById('main');
+    return Math.min(box.clientWidth-pad,window.innerWidth-40);
+  }
+  function natural(el){const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width;}
+  function fit(){
+    running=true;
+    document.querySelectorAll('.bigword').forEach(el=>{
+      el.style.fontSize='';
+      const base=parseFloat(getComputedStyle(el).fontSize);
+      const av=avail(el),nat=natural(el);
+      if(nat>av&&av>0){el.style.fontSize=Math.max(18,Math.floor(base*av/nat)-1)+'px';}
+    });
+    running=false;
+  }
+  function schedule(){if(t)return;t=requestAnimationFrame(()=>{t=null;fit();});}
+  new MutationObserver(()=>{if(!running)schedule();}).observe(document.getElementById('main'),{childList:true,subtree:true});
+  window.addEventListener('resize',schedule);
+  window.addEventListener('orientationchange',schedule);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+  schedule();
 })();
 </script>
 </body>
